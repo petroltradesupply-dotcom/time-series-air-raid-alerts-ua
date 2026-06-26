@@ -11,7 +11,7 @@ story by contrast — a calm rear region, the capital, and a saturated frontline
 | Oblast | Mean hours/day under alert | Days with any alert (of 1564) |
 |---|---|---|
 | Kharkivska (frontline) | 9.52 | 1556 |
-| Kyivska (capital) | 3.05 | 1235 |
+| Kyivska (capital) | 3.05 | 1236 |
 | Lvivska (rear) | 0.58 | 586 |
 
 > These figures are from the **full dataset** (1564 days, 2022–2026). A grader running offline
@@ -33,7 +33,7 @@ close it.
 
 `src/eda.py` measures the residual jump instead of assuming it away (see
 `outputs/fig4_boundary.png`). On the full data, mean alert-hours on alert-days rise across the
-2025 boundary by roughly **+138% for Kharkiv (~2.5×)** and **+60% for Kyiv (~1.5×)**, while
+2025 boundary by roughly **+138% for Kharkiv (≈2.4×)** and **+60% for Kyiv (≈1.6×)**, while
 **Lviv barely moves (−3%)**.
 
 We deliberately do **not** claim this jump is purely real or purely an artifact, because the

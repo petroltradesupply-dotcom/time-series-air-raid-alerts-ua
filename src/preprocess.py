@@ -62,16 +62,25 @@ def _union_hours(intervals) -> float:
     return min(total / 3600.0, MAX_ALERT_HOURS)
 
 
-def _split_by_day(start, end):
-    """Yield (day_date, seg_start, seg_end) splitting an interval at local (Kyiv) midnight.
+def _next_local_midnight(day):
+    """Next local-midnight strictly after `day`, DST-safe and always advancing.
 
-    `next_day` is re-normalized each step so the boundary stays at local midnight even across
-    DST transitions; a naive +24h would drift to 01:00 on the spring-forward night and leak
-    sub-hour slivers into the wrong day.
+    Adding +25h (not +24h) guarantees we cross into the next calendar day even on the
+    25-hour fall-back DST night; `.normalize()` snaps back to local midnight. A plain +24h
+    can normalize onto the same day on that night and hang the caller in an infinite loop.
+    The guard is a belt-and-suspenders guarantee of forward progress.
     """
+    nxt = (day + pd.Timedelta(hours=25)).normalize()
+    if nxt <= day:                       # must never fail to advance
+        nxt = day + pd.Timedelta(days=1)
+    return nxt
+
+
+def _split_by_day(start, end):
+    """Yield (day_date, seg_start, seg_end) splitting an interval at local (Kyiv) midnight."""
     day = start.normalize()
     while day <= end:
-        next_day = (day + pd.Timedelta(days=1)).normalize()
+        next_day = _next_local_midnight(day)
         seg_start = max(start, day)
         seg_end = min(end, next_day)
         if seg_end > seg_start:
