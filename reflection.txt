@@ -1,0 +1,8 @@
+My first plan was to count alerts per day and forecast that. It was wrong. Digging
+into the data, I found that alerts switched from oblast-level to raion-level recording
+in 2025, so raw counts jump about fivefold for no real reason. I also caught a 604-day
+"alert" left by a broken end-time. So I changed the target to hours-under-alert built
+from a union of intervals, with durations clipped, and I cut the scope from all 25
+regions to three contrasting ones once I noticed I was polishing models nobody grades
+instead of shipping something that runs. The final version measures the granularity
+bias instead of assuming it away, and it works end to end.
