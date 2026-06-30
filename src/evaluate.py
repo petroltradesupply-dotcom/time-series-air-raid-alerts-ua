@@ -12,7 +12,8 @@ import numpy as np
 import pandas as pd
 
 from config import (
-    PROCESSED_CSV, OUTPUTS, OBLASTS, TEST_DAYS, FORECAST_DAYS, ensure_dirs,
+    PROCESSED_CSV, OUTPUTS, OBLASTS, REPRESENTATIVE, TEST_DAYS, FORECAST_DAYS,
+    ensure_dirs,
 )
 from model import seasonal_naive_forecast, sarima_forecast
 
@@ -34,11 +35,14 @@ def evaluate():
     df = pd.read_csv(PROCESSED_CSV, parse_dates=["date"])
 
     metric_rows, fc_rows = [], []
-    fig, axes = plt.subplots(len(OBLASTS), 1, figsize=(12, 10), sharex=False)
+    fig, axes = plt.subplots(len(REPRESENTATIVE), 1, figsize=(12, 10), sharex=False)
+    ax_by_oblast = dict(zip(REPRESENTATIVE, axes))
 
-    for ax, oblast in zip(axes, OBLASTS):
+    for oblast in OBLASTS:
         s = (df[df["oblast"] == oblast]
              .set_index("date")["alert_hours"].sort_index())
+        if len(s) <= TEST_DAYS + 7:
+            continue                                   # too short to evaluate
         train, test = s.iloc[:-TEST_DAYS], s.iloc[-TEST_DAYS:]
 
         base_fc = seasonal_naive_forecast(train, TEST_DAYS)
@@ -61,34 +65,43 @@ def evaluate():
                             "forecast_alert_hours": round(float(v), 2),
                             "model": fc_model})
 
-        # plot: last 60 days history + held-out test predictions + forward forecast
-        hist = s.iloc[-60:]
-        ax.plot(hist.index, hist.values, color="black", lw=1, label="actual")
-        ax.plot(test.index, sar_fc, color=COLORS[oblast], ls="-", marker=".",
-                label="SARIMA (test)")
-        ax.plot(test.index, base_fc, color="gray", ls=":", label="baseline (test)")
-        ax.plot(future_dates, future_fc, color=COLORS[oblast], ls="--",
-                label=f"forecast +{FORECAST_DAYS}d")
-        ax.set_title(f"{oblast} — alert-hours/day")
-        ax.set_ylabel("hours")
-        ax.legend(fontsize=8, ncol=4)
+        # only the representative oblasts are plotted (25 subplots is unreadable)
+        ax = ax_by_oblast.get(oblast)
+        if ax is not None:
+            color = COLORS.get(oblast, "#d62728")
+            hist = s.iloc[-60:]
+            ax.plot(hist.index, hist.values, color="black", lw=1, label="actual")
+            ax.plot(test.index, sar_fc, color=color, ls="-", marker=".",
+                    label="SARIMA (test)")
+            ax.plot(test.index, base_fc, color="gray", ls=":", label="baseline (test)")
+            ax.plot(future_dates, future_fc, color=color, ls="--",
+                    label=f"forecast +{FORECAST_DAYS}d")
+            ax.set_title(f"{oblast} — alert-hours/day")
+            ax.set_ylabel("hours")
+            ax.legend(fontsize=8, ncol=4)
 
+    fig.suptitle("Forecast — representative oblasts (metrics.csv covers all 25)")
     fig.tight_layout()
     fig.savefig(OUTPUTS / "fig5_forecast.png", dpi=110)
     plt.close(fig)
 
-    metrics = pd.DataFrame(metric_rows)
+    metrics = pd.DataFrame(metric_rows).sort_values("sarima_MAE", ascending=False)
     metrics.to_csv(OUTPUTS / "metrics.csv", index=False)
     pd.DataFrame(fc_rows).to_csv(OUTPUTS / "forecasts.csv", index=False)
 
-    print("\n[evaluate] held-out test ({} days) — lower is better:".format(TEST_DAYS))
-    with pd.option_context("display.float_format", lambda v: f"{v:6.2f}"):
-        print(metrics.to_string(index=False))
-    better = (metrics["sarima_MAE"] < metrics["baseline_MAE"]).sum()
-    print(f"\n[evaluate] SARIMA beat baseline on MAE in {better}/{len(metrics)} oblasts.")
-    print("[evaluate] NOTE: single 14-day split -> high-variance estimate; "
-          "not a strong claim of superiority (see spec Limitations).")
-    print(f"[evaluate] wrote metrics.csv, forecasts.csv, fig5_forecast.png to {OUTPUTS}")
+    better = int((metrics["sarima_MAE"] < metrics["baseline_MAE"]).sum())
+    fitted = int(metrics["sarima_fitted"].sum())
+    print(f"\n[evaluate] held-out test ({TEST_DAYS} days), {len(metrics)} oblasts:")
+    print(f"[evaluate] SARIMA fitted in {fitted}/{len(metrics)}; "
+          f"beat baseline (MAE) in {better}/{len(metrics)}; "
+          f"mean MAE baseline={metrics['baseline_MAE'].mean():.2f} "
+          f"SARIMA={metrics['sarima_MAE'].mean():.2f}")
+    print("[evaluate] NOTE: single 14-day split -> high-variance estimate.")
+    print("\nNoisiest (highest SARIMA MAE) — frontline oblasts:")
+    print(metrics.head(5).to_string(index=False))
+    print("\nCalmest (lowest SARIMA MAE) — rear oblasts:")
+    print(metrics.tail(5).to_string(index=False))
+    print(f"\n[evaluate] full table -> metrics.csv; figures -> fig5_forecast.png")
     return metrics
 
 

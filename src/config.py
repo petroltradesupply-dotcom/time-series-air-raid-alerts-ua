@@ -17,8 +17,36 @@ DATA_URL = (
 )
 
 # --- scope ---
-# Three contrasting oblasts: rear / capital / frontline.
-OBLASTS = ["Lvivska oblast", "Kyivska oblast", "Kharkivska oblast"]
+# Forecast covers all 25 oblasts common to both sources (Vadimkin ∩ alerts.in.ua).
+OBLASTS = [
+    "Cherkaska oblast", "Chernihivska oblast", "Chernivetska oblast",
+    "Dnipropetrovska oblast", "Donetska oblast", "Ivano-Frankivska oblast",
+    "Kharkivska oblast", "Khersonska oblast", "Khmelnytska oblast",
+    "Kirovohradska oblast", "Kyiv City", "Kyivska oblast", "Luhanska oblast",
+    "Lvivska oblast", "Mykolaivska oblast", "Odeska oblast", "Poltavska oblast",
+    "Rivnenska oblast", "Sumska oblast", "Ternopilska oblast", "Vinnytska oblast",
+    "Volynska oblast", "Zakarpatska oblast", "Zaporizka oblast", "Zhytomyrska oblast",
+]
+
+# Three contrasting oblasts used for the detailed line/forecast charts
+# (25 lines would be unreadable; metrics/forecasts still cover all OBLASTS).
+REPRESENTATIVE = ["Lvivska oblast", "Kyivska oblast", "Kharkivska oblast"]
+
+# Vadimkin (EN) -> alerts.in.ua (UA) oblast names, for the history↔fresh splice.
+OBLAST_UA = {
+    "Cherkaska oblast": "Черкаська", "Chernihivska oblast": "Чернігівська",
+    "Chernivetska oblast": "Чернівецька", "Dnipropetrovska oblast": "Дніпропетровська",
+    "Donetska oblast": "Донецька", "Ivano-Frankivska oblast": "Івано-Франківська",
+    "Kharkivska oblast": "Харківська", "Khersonska oblast": "Херсонська",
+    "Khmelnytska oblast": "Хмельницька", "Kirovohradska oblast": "Кіровоградська",
+    "Kyiv City": "м. Київ", "Kyivska oblast": "Київська", "Luhanska oblast": "Луганська",
+    "Lvivska oblast": "Львівська", "Mykolaivska oblast": "Миколаївська",
+    "Odeska oblast": "Одеська", "Poltavska oblast": "Полтавська",
+    "Rivnenska oblast": "Рівненська", "Sumska oblast": "Сумська",
+    "Ternopilska oblast": "Тернопільська", "Vinnytska oblast": "Вінницька",
+    "Volynska oblast": "Волинська", "Zakarpatska oblast": "Закарпатська",
+    "Zaporizka oblast": "Запорізька", "Zhytomyrska oblast": "Житомирська",
+}
 
 TIMEZONE = "Europe/Kyiv"
 

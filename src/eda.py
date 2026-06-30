@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from config import (
-    PROCESSED_CSV, RAW_CSV, SAMPLE_CSV, OUTPUTS, OBLASTS, TIMEZONE, ensure_dirs,
+    PROCESSED_CSV, RAW_CSV, SAMPLE_CSV, OUTPUTS, TIMEZONE, ensure_dirs,
+    REPRESENTATIVE as OBLASTS,   # detailed EDA charts use 3 representative oblasts
 )
 
 BOUNDARY = pd.Timestamp("2025-01-01")

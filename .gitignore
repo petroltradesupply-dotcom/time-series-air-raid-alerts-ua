@@ -22,3 +22,9 @@ venv/
 .idea/
 .vscode/
 CLAUDE.md
+
+# Local-only AI session log (contains private context — NEVER commit to public repo)
+log-md/
+
+# alerts.in.ua API pull cache + output (regenerated; not for the public repo)
+data/raw/aiu_cache/
